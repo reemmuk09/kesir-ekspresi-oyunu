@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kesir Ekspresi v2.1</title>
+    <style>
+        :root { --bg-game: linear-gradient(to bottom, #74c69d, #52b788); --sky: #caf0f8; }
+        body { background: #f4fbf7; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Arial Rounded MT Bold', sans-serif; }
+        #game-zone { background: var(--sky); border: 6px solid #2d6a4f; border-radius: 32px; max-width: 700px; width: 90%; padding: 25px; text-align: center; }
+        .food-item { width: 140px; height: 140px; border-radius: 50%; border: 6px solid #e67e22; position: relative; cursor: pointer; display: inline-block; margin: 10px; background: #ffb703; }
+        .game-btn { background: white; border: 3px solid #1b4332; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; margin: 5px; color: #1b4332; }
+        .restart-btn { background: #ef233c; color: white; border: none; padding: 15px 30px; font-size: 20px; border-radius: 20px; cursor: pointer; margin-top: 20px; }
+        .score-badge { background: #ffb703; color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 18px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+        .bubble-text { background: #e8f5e9; padding: 15px; border-radius: 16px; margin: 20px 0; font-weight: bold; color: #1b4332; }
+    </style>
+</head>
+<body>
+
+<div id="game-zone">
+    <h1>🚂 Kesir Ekspresi</h1>
+    <div class="score-badge" id="hud-score">⭐ Skor: 0</div>
+    <div class="story-container">
+        <div class="character-emoji" id="char-face" style="font-size: 50px;">🐻</div>
+        <div class="bubble-text" id="char-speech">Yükleniyor...</div>
+    </div>
+    <div id="food-box" class="food-showcase"></div>
+    <div id="buttons-box" class="action-grid"></div>
+    <div id="screen-feedback" style="font-weight: bold; margin-top: 15px; height: 25px;"></div>
+    <div id="end-menu"></div>
+</div>
+
+<script>
+    const levels = [
+        { char: "🐻", name: "Ayı Tonton", target: "Bütün" },
+        { char: "🐰", name: "Tavşan Zıpzıp", target: "Yarım" },
+        { char: "🦊", name: "Tilki Akıllı", target: "Çeyrek" }
+    ];
+
+    const foods = [
+        { name: "Pizza", color: "#ffb703" },
+        { name: "Pasta", color: "#fca311" },
+        { name: "Kek", color: "#fb8500" }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+
+    function initGame() {
+        document.getElementById('end-menu').innerHTML = "";
+        document.getElementById('screen-feedback').innerText = "";
+        
+        if (currentLevel >= levels.length) {
+            showEndScreen();
+            return;
+        }
+
+        let lvl = levels[currentLevel];
+        let food = foods[Math.floor(Math.random() * foods.length)];
+        
+        document.getElementById('char-face').innerText = lvl.char;
+        document.getElementById('char-speech').innerText = `${lvl.name}: "${food.name} çok lezzetli! Bana ${lvl.target} ${food.name} verir misin?"`;
+        
+        const foodBox = document.getElementById('food-box');
+        foodBox.innerHTML = "";
+        
+        ["Bütün", "Yarım", "Çeyrek"].forEach(type => {
+            let item = document.createElement('div');
+            item.className = 'food-item';
+            item.style.backgroundColor = food.color;
+            item.onclick = () => verifyChoice(type);
+            foodBox.appendChild(item);
+        });
+        
+        renderButtons();
+    }
+
+    function renderButtons() {
+        const btnBox = document.getElementById('buttons-box');
+        btnBox.innerHTML = "";
+        ["Bütün", "Yarım", "Çeyrek"].forEach(term => {
+            let btn = document.createElement('button');
+            btn.className = 'game-btn';
+            btn.innerText = term;
+            btn.onclick = () => verifyChoice(term);
+            btnBox.appendChild(btn);
+        });
+    }
+
+    function verifyChoice(chosenType) {
+        if (chosenType === levels[currentLevel].target) {
+            score += 20;
+            currentLevel++;
+            document.getElementById('hud-score').innerText = `⭐ Skor: ${score}`;
+            document.getElementById('screen-feedback').innerText = "Harika! Doğru seçim.";
+            setTimeout(initGame, 1000);
+        } else {
+            document.getElementById('screen-feedback').innerText = "Yanlış! Tekrar dene.";
+        }
+    }
+
+    function showEndScreen() {
+        document.getElementById('food-box').innerHTML = `<h2>Oyun Bitti! Toplam Skorun: ${score}</h2>`;
+        document.getElementById('buttons-box').innerHTML = "";
+        let restart = document.createElement('button');
+        restart.className = "restart-btn";
+        restart.innerText = "Yeniden Başla 🔄";
+        restart.onclick = () => { currentLevel = 0; score = 0; initGame(); };
+        document.getElementById('end-menu').appendChild(restart);
+    }
+
+    initGame();
+</script>
+</body>
+</html>
